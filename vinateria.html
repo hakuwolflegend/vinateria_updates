@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="es" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS Vinatería V47 - Currency Format</title>
+    
+    <meta name="google" content="notranslate">
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#722F37">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    
+    <style>
+        :root { --primary: #722F37; --dark: #2c3e50; --light: #ecf0f1; --success: #27ae60; --warning: #f39c12; --danger: #c0392b; --excel: #217346; --info: #3498db; --park: #e67e22; }
+        
+        body { 
+            font-family: 'Segoe UI', 'Verdana', sans-serif; 
+            background: #e9ecef; margin: 0; padding: 15px; 
+            display: flex; gap: 20px; height: 100vh; box-sizing: border-box; 
+            font-size: 15px; 
+        }
+        
+        input, select, button, textarea { font-family: 'Segoe UI', 'Verdana', sans-serif; }
+        
+        @media (max-width: 768px) { body { flex-direction: column; padding: 10px; height: auto; } .left-panel, .right-panel { flex: none; width: 100%; } .right-panel { height: auto; margin-bottom: 20px; } #ticket-wrapper { margin: 0 auto; } }
+        
+        /* PANELES */
+        .left-panel { flex: 1; display: flex; flex-direction: column; gap: 15px; overflow-y: auto; padding-right: 5px; }
+        .right-panel { flex: 0 0 340px; background: #333; padding: 20px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; overflow-y: auto; }
+        
+        .branding-area { text-align: center; margin-bottom: 10px; } .branding-area img { max-height: 100px; width: auto; max-width: 100%; }
+        
+        .card { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); position: relative; }
+        
+        h2, h3 { margin: 0 0 10px 0; color: var(--dark); }
+        label { display: block; font-size: 0.9em; font-weight: bold; color: #555; margin-bottom: 4px; }
+        
+        input[type="text"], input[type="number"], select, input[type="password"] { 
+            width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; margin-bottom: 10px; 
+            font-size: 16px; font-weight: 500;
+        }
+        input[type="text"] { text-transform: uppercase; }
+        input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 3px rgba(114, 47, 55, 0.3); background: #fffdf0; }
+        input.invalid { border: 2px solid var(--danger); background-color: #fff6f6; }
+        
+        .file-input-wrapper { border: 2px dashed #ccc; padding: 10px; text-align: center; border-radius: 5px; margin-bottom: 10px; cursor: pointer; } .file-input-wrapper:hover { border-color: var(--info); background: #f0f8ff; } .file-input-wrapper input { display: none; }
+        .checkbox-wrapper { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; background: #f8f9fa; padding: 5px; border-radius: 4px; border: 1px solid #ddd; } .checkbox-wrapper input { width: auto; margin: 0; }
+        .row { display: flex; gap: 10px; } .col { flex: 1; }
+        
+        button { border: none; padding: 10px; border-radius: 5px; cursor: pointer; font-weight: bold; transition: 0.2s; width: 100%; font-size: 14px; }
+        .btn-add { background: var(--primary); color: white; font-size: 1.2em; }
+        .btn-update { background: var(--info); color: white; display: none; } .btn-cancel { background: #7f8c8d; color: white; margin-top:5px; display: none; }
+        
+        .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 15px; }
+        .btn-print { background: var(--warning); color: #333; height: 60px; font-size: 1.1em; } .btn-finish { background: var(--success); color: white; height: 60px; font-size: 1.1em; } .btn-back { background: var(--info); color: white; height: 60px; font-size: 1em; grid-column: span 2; }
+        .btn-danger { background: var(--danger); color: white; width: auto; padding: 5px 10px; font-size: 0.8em; } .btn-edit { background: var(--info); color: white; width: auto; padding: 5px 8px; font-size: 0.8em; margin-right: 5px; } .btn-reopen { background: var(--park); color: white; width: auto; padding: 5px 10px; font-size: 0.9em; margin-right: 5px; }
+        .btn-excel { background: var(--excel); color: white; width: auto; padding: 5px 15px; font-size: 0.9em; margin-right: 5px; } .btn-view { background: var(--info); color: white; width: auto; padding: 5px 10px; font-size: 0.9em; margin-right: 5px; } .btn-security { background: #34495e; color: white; font-size: 0.8em; margin-top: 10px; } .btn-remove-logo { background: #e74c3c; color: white; font-size: 0.8em; padding: 5px; margin-top: 5px; display: none; }
+        
+        .park-controls { display: flex; gap: 10px; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #eee; } .btn-park { background: var(--park); color: white; flex: 1; } .btn-retrieve { background: var(--dark); color: white; flex: 1; display: none; }
+        .parked-alert { display: none; background: #fff3cd; color: #856404; border: 1px solid #ffeeba; padding: 10px; border-radius: 5px; margin-bottom: 10px; text-align: center; font-weight: bold; }
+        .editing-alert { display: none; background: #d4edda; color: #155724; border: 1px solid #c3e6cb; padding: 10px; border-radius: 5px; margin-bottom: 10px; text-align: center; font-weight: bold; }
+        
+        .memory-container { margin-top: 10px; background: #eee; border-radius: 5px; height: 20px; width: 100%; overflow: hidden; position: relative; }
+        .memory-bar { height: 100%; background: var(--success); width: 0%; transition: width 0.5s; }
+        .memory-text { position: absolute; top: 0; left: 0; width: 100%; text-align: center; font-size: 11px; line-height: 20px; font-weight: bold; color: #555; }
+        
+        details { border: 1px solid #ddd; border-radius: 5px; background: #fff; margin-bottom: 10px; }
+        summary { padding: 10px; cursor: pointer; font-weight: bold; background: #f8f9fa; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+        .config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 15px; }
+        
+        /* TICKET PANTALLA */
+        #ticket-wrapper { background: white; width: 66mm; padding: 2mm; box-shadow: 0 0 15px rgba(0,0,0,0.5); font-family: 'Segoe UI', 'Verdana', sans-serif; font-size: 12px; font-weight: 600; color: black; line-height: 1.2; position: relative; text-transform: uppercase; margin: 0 auto; }
+        .ticket-logo-img { width: 80%; max-width: 40mm; display: block; margin: 0 auto 5px auto; filter: grayscale(100%) contrast(150%); }
+        .t-center { text-align: center; } .t-right { text-align: right; } .t-header { border-bottom: 1px dashed black; padding-bottom: 5px; margin-bottom: 5px; } .t-header h1 { font-size: 18px; margin: 0; font-weight: 800; line-height: 1.1; } .t-header p { margin: 1px 0; font-size: 11px; } .t-meta { border-bottom: 1px dashed black; padding-bottom: 5px; margin-bottom: 5px; font-size: 11px; }
+        .t-table { width: 100%; margin-bottom: 5px; table-layout: fixed; } .t-table th { border-bottom: 1px dashed black; padding: 2px 0; font-size: 11px; text-align: left; } .t-table td { padding: 2px 0; vertical-align: top; font-size: 11px; word-wrap: break-word; }
+        .t-totals { border-top: 1px dashed black; padding-top: 5px; margin-top: 5px; } .total-line { display:flex; justify-content:space-between; font-size:16px; font-weight:800; } .items-line { text-align: right; font-size: 11px; margin-top: 2px; font-weight: bold; }
+        .t-footer { margin-top: 15px; text-align: center; font-size: 11px; } .t-footer p { margin: 1px 0; }
+        
+        #cartTable td, #historyTable td { font-size: 13px; padding: 8px; }
+        #cartTable th, #historyTable th { font-size: 13px; padding: 8px; }
+
+        #multi-print-container { display: none; }
+
+        /* MODAL PASSWORD */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: none; justify-content: center; align-items: center; z-index: 9999; }
+        .pass-card { background: white; padding: 25px; border-radius: 10px; width: 300px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .pass-card h3 { margin-top: 0; color: var(--dark); }
+        .pass-card input { font-size: 1.5em; text-align: center; letter-spacing: 5px; }
+        .pass-buttons { display: flex; gap: 10px; margin-top: 15px; }
+
+        /* HISTORIAL FIJO */
+        .history-fixed-container {
+            height: 600px; /* Altura para aprox 20 filas */
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .history-fixed-container table { width: 100%; border-collapse: collapse; }
+        .history-fixed-container thead { position: sticky; top: 0; background: #f1f1f1; z-index: 10; }
+        .history-fixed-container th { border-bottom: 2px solid #ccc; text-align: left; }
+
+        @media print {
+            @page { margin: 0; size: auto; }
+            body { margin: 0; padding: 0; background: white; height: auto; overflow: visible; zoom: 90%; font-family: 'Segoe UI', sans-serif !important; }
+            .left-panel, .right-panel, .park-controls, #parkedAlert, .branding-area, .modal-overlay { display: none !important; }
+            body.print-mode #multi-print-container { display: block !important; position: absolute; left: 0; top: 0; width: 100%; padding-left: 0mm !important; box-sizing: border-box; }
+            .ticket-copy { width: 72mm; font-family: 'Segoe UI', 'Verdana', sans-serif !important; text-transform: uppercase; font-size: 12px !important; font-weight: 600 !important; color: black; line-height: 1.2; page-break-after: always; break-after: page; margin-bottom: 10mm; border-bottom: 1px dashed #999; padding-bottom: 5mm; }
+            .ticket-copy table { width: 100%; } .ticket-copy img { max-width: 40mm; } .ticket-copy td, .ticket-copy th { font-size: 11px !important; }
+            #ticket-wrapper { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div id="multi-print-container"></div>
+
+    <div id="passModal" class="modal-overlay">
+        <div class="pass-card">
+            <h3>🔒 Autorización</h3>
+            <p style="margin-bottom:10px; font-size:0.9em; color:#666;">Ingrese Contraseña de Admin</p>
+            <input type="password" id="modalPassInput" placeholder="****" onkeypress="handlePassEnter(event)">
+            <div class="pass-buttons">
+                <button class="btn-danger" onclick="closePassModal()">Cancelar</button>
+                <button class="btn-finish" onclick="verifyPass()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="left-panel">
+        <div class="branding-area"><img id="mainLogo" src="" alt="Sin Logo" style="display:none;"></div>
+
+        <details id="configPanel">
+            <summary id="configSummary" onclick="handleConfigClick(event)">⚙️ Configuración (Protegida)</summary>
+            <div class="config-grid">
+                <div style="grid-column: span 2; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 10px;">
+                    <button class="btn-security" onclick="changeAdminPassword()">🔐 Cambiar Contraseña</button>
+                </div>
+                <div style="grid-column: span 2;">
+                    <label>Logotipo del Ticket (Cargar Imagen):</label>
+                    <div class="file-input-wrapper" onclick="document.getElementById('logoInput').click()">
+                        📂 Seleccionar Archivo de Imagen (PNG/JPG)
+                        <input type="file" id="logoInput" accept="image/*" onchange="handleLogoUpload(this)">
+                    </div>
+                    <small id="logoStatus" style="color:#666;">Sin imagen cargada</small>
+                    <button class="btn-remove-logo" id="btnRemoveLogo" onclick="removeLogo()">🗑️ Eliminar Logo</button>
+                </div>
+                <div style="grid-column: span 2;" class="checkbox-wrapper">
+                    <input type="checkbox" id="cfgShowLogo" onchange="saveAndRenderConfig()">
+                    <label for="cfgShowLogo" style="display:inline; margin:0; cursor:pointer;">🖨️ IMPRIMIR LOGOTIPO EN TICKET</label>
+                </div>
+                <div><label>Nombre Empresa:</label><input type="text" id="cfgName" oninput="saveAndRenderConfig()"></div>
+                <div><label>RFC:</label><input type="text" id="cfgRfc" oninput="saveAndRenderConfig()"></div>
+                <div style="grid-column: span 2;"><label>Dirección 1 (Calle/Num):</label><input type="text" id="cfgAddress" oninput="saveAndRenderConfig()"></div>
+                <div style="grid-column: span 2;"><label>Dirección 2 (Colonia/Ciudad):</label><input type="text" id="cfgAddress2" oninput="saveAndRenderConfig()"></div>
+                <div><label>Teléfono:</label><input type="text" id="cfgPhone" oninput="saveAndRenderConfig()"></div>
+                <div><label>Vendedor:</label><input type="text" id="cfgSeller" oninput="saveAndRenderConfig()"></div>
+                <div style="grid-column: span 2;"><label>Pie 1:</label><input type="text" id="cfgFooter1" oninput="saveAndRenderConfig()"></div>
+                <div style="grid-column: span 2;"><label>Pie 2:</label><input type="text" id="cfgFooter2" oninput="saveAndRenderConfig()"></div>
+                <div style="grid-column: span 2;"><label>Pie 3:</label><input type="text" id="cfgFooter3" oninput="saveAndRenderConfig()"></div>
+                <div style="grid-column: span 2;"><label>Pie 4:</label><input type="text" id="cfgFooter4" oninput="saveAndRenderConfig()"></div>
+                <div style="grid-column: span 2;"><label>Pie 5:</label><input type="text" id="cfgFooter5" oninput="saveAndRenderConfig()"></div>
+                <div><label>Folio:</label><input type="number" id="cfgFolio" onchange="saveConfig()"></div>
+            </div>
+        </details>
+
+        <div class="card" id="salePanel">
+            <div class="park-controls">
+                <button class="btn-park" onclick="parkOrder()">⏳ PAUSAR PEDIDO</button>
+                <button class="btn-retrieve" id="btnRetrieve" onclick="retrieveOrder()">▶️ RECUPERAR PEDIDO</button>
+            </div>
+            <div id="parkedAlert" class="parked-alert">⚠️ PEDIDO EN ESPERA ⚠️</div>
+            <div id="editingHistoryAlert" class="editing-alert">📝 EDITANDO FOLIO: <span id="editingFolioNum"></span></div>
+
+            <h3 style="display:flex; justify-content:space-between;">
+                🍷 Nueva Venta <span id="recovery-msg" style="font-size:0.7em; color:green; display:none;">(Recuperado)</span>
+            </h3>
+            <div class="row"><div class="col"><input type="text" id="clientName" placeholder="NOMBRE CLIENTE (OBLIGATORIO)" oninput="validateNameInput(this)" onkeypress="handleEnter(event, 'pQty')"></div></div>
+            <div class="row" style="align-items: flex-end;">
+                <div style="flex: 0 0 60px;"><label>Cant.</label><input type="number" id="pQty" value="0" min="0" step="1" oninput="validateNumberInput(this)" onfocus="this.select()" onkeypress="handleEnter(event, 'pDesc')"></div>
+                <div style="flex: 2;"><label>Descripción</label><input type="text" id="pDesc" placeholder="PRODUCTO" oninput="this.value = this.value.toUpperCase()" onfocus="this.select()" onkeypress="handleEnter(event, 'pPrice')"></div>
+                <div style="flex: 1;"><label>Precio $</label><input type="number" id="pPrice" placeholder="0.00" min="0" step="0.50" oninput="validateNumberInput(this)" onfocus="this.select()" onkeypress="handleEnter(event, 'ADD_ITEM')"></div>
+                <div style="flex: 0 0 40px;"><button class="btn-add" id="btnAdd" onclick="addItem()">+</button><button class="btn-update" id="btnUpdate" onclick="updateItem()">💾</button></div>
+            </div>
+            <button class="btn-cancel" id="btnCancelEdit" onclick="cancelEdit()">Cancelar Edición</button>
+            <div style="max-height: 250px; overflow-y: auto; margin-top:10px; border:1px solid #eee;"><table><thead><tr><th>Cant</th><th>Desc</th><th>Importe</th><th>Acción</th></tr></thead><tbody id="cartTable"></tbody></table></div>
+        </div>
+
+        <div class="card" style="flex: 1; overflow: hidden; display: flex; flex-direction: column;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3>📜 Historial</h3>
+                <div><button onclick="exportToExcel()" class="btn-excel">📥 Excel</button><button onclick="clearHistory()" class="btn-danger">Limpiar</button></div>
+            </div>
+            <div class="memory-container"><div class="memory-bar" id="memoryBar"></div><div class="memory-text" id="memoryText">Calculando...</div></div>
+            <div style="overflow-y: auto; margin-top:10px;">
+                <div class="history-fixed-container">
+                    <table id="historyTable">
+                        <thead><tr><th>Acción</th><th>Folio</th><th>Fecha</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="right-panel">
+        <div id="previewTitle" style="color:white; margin-bottom:10px; font-weight:bold;">VISTA PREVIA</div>
+        <div id="ticket-wrapper">
+            <div class="t-header t-center">
+                <img id="t-ticketLogo" class="ticket-logo-img" src="" style="display:none;" alt="Logo">
+                <h1 id="t-shopName">VINATERIA</h1>
+                <p id="t-rfc">RFC: ---</p>
+                <p id="t-address">Dirección 1</p>
+                <p id="t-address2">Dirección 2</p>
+                <p id="t-phone">Tel: ---</p>
+            </div>
+            <div class="t-meta">
+                <div style="display:flex; justify-content:space-between;"><span>FOLIO: <b id="t-folio">001</b></span><span id="t-date">--/--/--</span></div>
+                <div style="display:flex; justify-content:space-between;"><span>Vend: <span id="t-seller">--</span></span><span id="t-time">--:--</span></div>
+                <div>Cliente: <span id="t-client">Mostrador</span></div>
+            </div>
+            <table class="t-table"><thead><tr><th width="10%">CAN</th><th width="50%">DESCRIPCION</th><th width="20%" class="t-right">P.UNIT</th><th width="20%" class="t-right">IMP.</th></tr></thead><tbody id="t-items"></tbody></table>
+            <div class="t-totals"><div class="total-line"><span>TOTAL:</span><span>$<span id="t-total">0.00</span></span></div><div class="items-line">Ítems: <span id="t-itemCount">0</span></div></div>
+            <div class="t-footer"><p id="t-footer1">Pie 1</p><p id="t-footer2">Pie 2</p><p id="t-footer3">Pie 3</p><p id="t-footer4">Pie 4</p><p id="t-footer5">Pie 5</p></div>
+        </div>
+        <div class="actions-grid" id="normalActions"><button class="btn-print" onclick="printTicket(3)">🖨️<br>IMPRIMIR</button><button class="btn-finish" onclick="finalizeSale()">✅<br>FINALIZAR VENTA</button></div>
+        <div class="actions-grid" id="reprintActions" style="display:none;"><button class="btn-print" style="background:#3498db; color:white;" onclick="printTicket(1)">🖨️<br>IMPRIMIR COPIA (1)</button><button class="btn-back" onclick="exitReprintMode()">↩️ VOLVER</button></div>
+    </div>
+
+    <script>
+        if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW falló: ', err)); }); }
+        let cart = [], salesHistory = JSON.parse(localStorage.getItem('vinateria_history')) || [], isReprintMode = false;
+        let parkedCart = JSON.parse(localStorage.getItem('vinateria_parked_cart')), parkedClient = localStorage.getItem('vinateria_parked_client');
+        let tempCart = JSON.parse(localStorage.getItem('vinateria_temp_cart'));
+        let editingIndex = -1, editingOldFolio = null;
+        let passCallback = null;
+
+        // FUNCIÓN FORMATO MONEDA V47
+        const money = (num) => num.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+        if (tempCart && tempCart.length > 0) { cart = tempCart; document.getElementById('recovery-msg').style.display = 'inline'; }
+        
+        let config = JSON.parse(localStorage.getItem('vinateria_config')) || { 
+            name: " LA CAVA DE BACO CASTELLANOS", 
+            rfc: "CBA221026UM9", 
+            address: "BLVD. NORTE 2205 LOCAL 3, VALLE DORADO, PUEBLA PUE. C.P. 72070", 
+            address2: "", 
+            phone: "555-0000", 
+            seller: "Cajero 1", 
+            footer1: "Gracias por su compra", 
+            footer2: "No válido como factura", 
+            footer3: "", footer4: "", footer5: "", 
+            currentFolio: 1, 
+            adminPass: "1234", 
+            logoBase64: "", 
+            showLogo: false 
+        };
+
+        window.onload = function() {
+            if(config.name === "MI VINATERÍA") {
+                config.name = " LA CAVA DE BACO CASTELLANOS";
+                config.rfc = "CBA221026UM9";
+                config.address = "BLVD. NORTE 2205 LOCAL 3, VALLE DORADO, PUEBLA PUE. C.P. 72070";
+                localStorage.setItem('vinateria_config', JSON.stringify(config));
+            }
+
+            if(!config.adminPass || config.adminPass.trim() === "") {
+                config.adminPass = "1234";
+                localStorage.setItem('vinateria_config', JSON.stringify(config));
+            }
+            loadConfigToInputs(); renderHistory(); updatePreviewData(); renderCart(); checkParkedStatus(); updateMemoryUsage();
+            if(localStorage.getItem('vinateria_temp_client')) { document.getElementById('clientName').value = localStorage.getItem('vinateria_temp_client'); updatePreviewData(); }
+            document.getElementById('clientName').focus();
+            
+            document.addEventListener('keydown', function(e) {
+                if(e.key === "Escape") { closePassModal(); }
+            });
+
+            setInterval(() => { if (!isReprintMode) { document.getElementById('t-time').innerText = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}); } }, 1000);
+        };
+
+        function showPassModal(callback) {
+            passCallback = callback;
+            document.getElementById('passModal').style.display = 'flex';
+            document.getElementById('modalPassInput').value = '';
+            document.getElementById('modalPassInput').focus();
+        }
+        function closePassModal() { document.getElementById('passModal').style.display = 'none'; passCallback = null; }
+        function handlePassEnter(e) { if (e.key === 'Enter') verifyPass(); }
+        
+        function verifyPass() {
+            const input = document.getElementById('modalPassInput');
+            if (input.value === config.adminPass) {
+                const action = passCallback; 
+                closePassModal();
+                if (action) action(); 
+            } else {
+                alert("❌ Contraseña incorrecta");
+                input.value = ''; input.focus();
+            }
+        }
+
+        function handleConfigClick(e) {
+            const p = document.getElementById('configPanel');
+            if (p.open) return; 
+            e.preventDefault(); 
+            showPassModal(function() { 
+                setTimeout(() => { p.open = true; }, 50); 
+            });
+        }
+
+        function changeAdminPassword() { 
+            showPassModal(function() {
+                const n = prompt("Nueva Contraseña:"); 
+                if(n && n === prompt("Confirme Nueva Contraseña:")) { 
+                    config.adminPass = n; 
+                    localStorage.setItem('vinateria_config', JSON.stringify(config)); 
+                    alert("✅ Contraseña actualizada."); 
+                } else { alert("Error: No coinciden."); }
+            });
+        }
+
+        function handleLogoUpload(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    if(e.total > 500000) { alert("⚠️ Imagen muy pesada (>500KB)."); return; }
+                    config.logoBase64 = e.target.result; saveAndRenderConfig(); alert("✅ Logo cargado.");
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+        function removeLogo() { if(confirm("¿Quitar logo?")) { config.logoBase64 = ""; document.getElementById('logoInput').value = ""; saveAndRenderConfig(); } }
+        function renderLogo() {
+            const m = document.getElementById('mainLogo'), t = document.getElementById('t-ticketLogo'), s = document.getElementById('logoStatus'), b = document.getElementById('btnRemoveLogo');
+            if (config.logoBase64 && config.logoBase64.length > 10) { m.src = config.logoBase64; m.style.display = 'inline-block'; t.src = config.logoBase64; t.style.display = 'block'; s.innerText = "Imagen OK"; s.style.color = "green"; b.style.display = "inline-block"; }
+            else { m.style.display = 'none'; t.style.display = 'none'; s.innerText = "Sin imagen"; s.style.color = "#666"; b.style.display = "none"; }
+        }
+
+        function updateMemoryUsage() { 
+            let total = 0; 
+            for(let key in localStorage) { if(localStorage.hasOwnProperty(key) && key.startsWith('vinateria_')) total += (localStorage[key].length * 2); }
+            const p = Math.min((total / 10000000) * 100, 100); 
+            const b = document.getElementById('memoryBar'), t = document.getElementById('memoryText'); 
+            b.style.width = p + "%"; t.innerText = p.toFixed(1) + "% (" + (total/1024).toFixed(0) + " KB)"; 
+            b.style.backgroundColor = p < 50 ? "#27ae60" : p < 80 ? "#f39c12" : "#c0392b"; 
+            if(p > 80) t.style.color = "white"; else t.style.color = "#333"; 
+        }
+
+        function checkParkedStatus() { const hasPark = parkedCart && parkedCart.length > 0; document.getElementById('btnRetrieve').style.display = hasPark ? 'block' : 'none'; document.getElementById('parkedAlert').style.display = hasPark ? 'block' : 'none'; }
+        function parkOrder() { if (cart.length === 0) return alert("Nada para pausar."); if (parkedCart && parkedCart.length > 0 && !confirm("Sobrescribir?")) return; parkedCart = [...cart]; parkedClient = document.getElementById('clientName').value; localStorage.setItem('vinateria_parked_cart', JSON.stringify(parkedCart)); localStorage.setItem('vinateria_parked_client', parkedClient); cart = []; document.getElementById('clientName').value = ''; clearTempState(); renderCart(); updatePreviewData(); checkParkedStatus(); updateMemoryUsage(); }
+        function retrieveOrder() { if (!parkedCart || parkedCart.length === 0) return; if (cart.length > 0 && !confirm("Borrar actual?")) return; cart = [...parkedCart]; document.getElementById('clientName').value = parkedClient || ""; parkedCart = null; parkedClient = null; localStorage.removeItem('vinateria_parked_cart'); localStorage.removeItem('vinateria_parked_client'); saveTempState(); renderCart(); updatePreviewData(); checkParkedStatus(); updateMemoryUsage(); }
+        
+        function validateNameInput(i) { i.value = i.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, '').toUpperCase(); if(i.value.trim() !== "") i.classList.remove('invalid'); if(!isReprintMode) updatePreviewData(); }
+        function validateNumberInput(i) { if (i.value < 0) i.value = Math.abs(i.value); }
+        function saveTempState() { localStorage.setItem('vinateria_temp_cart', JSON.stringify(cart)); localStorage.setItem('vinateria_temp_client', document.getElementById('clientName').value); updateMemoryUsage(); }
+        function clearTempState() { localStorage.removeItem('vinateria_temp_cart'); localStorage.removeItem('vinateria_temp_client'); document.getElementById('recovery-msg').style.display = 'none'; }
+        
+        function loadConfigToInputs() { 
+            document.getElementById('cfgName').value = config.name; document.getElementById('cfgRfc').value = config.rfc; 
+            document.getElementById('cfgAddress').value = config.address; document.getElementById('cfgAddress2').value = config.address2 || "";
+            document.getElementById('cfgPhone').value = config.phone; document.getElementById('cfgSeller').value = config.seller; 
+            document.getElementById('cfgFooter1').value = config.footer1; document.getElementById('cfgFooter2').value = config.footer2; 
+            document.getElementById('cfgFooter3').value = config.footer3 || ""; document.getElementById('cfgFooter4').value = config.footer4 || ""; 
+            document.getElementById('cfgFooter5').value = config.footer5 || ""; document.getElementById('cfgFolio').value = config.currentFolio; 
+            document.getElementById('cfgShowLogo').checked = config.showLogo || false;
+            saveAndRenderConfig(); 
+        }
+        function saveAndRenderConfig() { 
+            const clean = (id) => { const el = document.getElementById(id); el.value = el.value.toUpperCase(); return el.value; };
+            config.name = clean('cfgName'); config.rfc = clean('cfgRfc'); config.address = clean('cfgAddress'); config.address2 = clean('cfgAddress2'); 
+            config.phone = clean('cfgPhone'); config.seller = clean('cfgSeller'); 
+            config.footer1 = clean('cfgFooter1'); config.footer2 = clean('cfgFooter2'); config.footer3 = clean('cfgFooter3'); config.footer4 = clean('cfgFooter4'); config.footer5 = clean('cfgFooter5');
+            config.showLogo = document.getElementById('cfgShowLogo').checked;
+            renderLogo();
+            const folioToShow = editingOldFolio ? editingOldFolio : config.currentFolio;
+            if (!isReprintMode) { renderTicketHeader(); document.getElementById('t-folio').innerText = String(folioToShow).padStart(4, '0'); } 
+            localStorage.setItem('vinateria_config', JSON.stringify(config)); 
+        }
+        function renderTicketHeader() { 
+            document.getElementById('t-ticketLogo').style.display = config.showLogo ? 'block' : 'none';
+            document.getElementById('t-shopName').innerText = config.name; document.getElementById('t-rfc').innerText = "RFC: " + config.rfc; 
+            document.getElementById('t-address').innerText = config.address; document.getElementById('t-address2').innerText = config.address2; 
+            document.getElementById('t-phone').innerText = "Tel: " + config.phone; document.getElementById('t-seller').innerText = config.seller; 
+            document.getElementById('t-footer1').innerText = config.footer1; document.getElementById('t-footer2').innerText = config.footer2; 
+            document.getElementById('t-footer3').innerText = config.footer3; document.getElementById('t-footer4').innerText = config.footer4; document.getElementById('t-footer5').innerText = config.footer5; 
+        }
+        function saveConfig() { config.currentFolio = parseInt(document.getElementById('cfgFolio').value) || 1; saveAndRenderConfig(); }
+        function resetFolio() { if(confirm("¿Reiniciar folio?")) { config.currentFolio = 1; document.getElementById('cfgFolio').value = 1; saveAndRenderConfig(); } }
+        function updatePreviewData() { if (isReprintMode) return; document.getElementById('t-date').innerText = new Date().toLocaleDateString(); document.getElementById('t-client').innerText = document.getElementById('clientName').value || "MOSTRADOR"; saveTempState(); }
+        
+        function handleEnter(e, nextId) { 
+            if (e.key === 'Enter') { e.preventDefault(); if (nextId === 'ADD_ITEM') { if(editingIndex === -1) addItem(); else updateItem(); } else { const nextInput = document.getElementById(nextId); if(nextInput) { nextInput.focus(); if(nextInput.select) nextInput.select(); } } } 
+        }
+        function addItem() {
+            if (isReprintMode) { if(confirm("¿Salir de historial?")) exitReprintMode(); else return; }
+            const q = parseFloat(document.getElementById('pQty').value), d = document.getElementById('pDesc').value.toUpperCase(), p = parseFloat(document.getElementById('pPrice').value);
+            if ((!d && isNaN(p)) || isNaN(q) || q <= 0) { alert("Datos incompletos."); return; }
+            const finalPrice = isNaN(p) ? 0 : p;
+            cart.push({ qty: q, desc: d, price: finalPrice, total: q * finalPrice }); saveTempState(); clearInputs(); renderCart();
+        }
+        function startEdit(index) { if (isReprintMode) return; const item = cart[index]; editingIndex = index; document.getElementById('pQty').value = item.qty; document.getElementById('pDesc').value = item.desc; document.getElementById('pPrice').value = item.price; document.getElementById('btnAdd').style.display = 'none'; document.getElementById('btnUpdate').style.display = 'inline-block'; document.getElementById('btnCancelEdit').style.display = 'block'; document.getElementById('pQty').focus(); document.getElementById('pQty').select(); }
+        function cancelEdit() { editingIndex = -1; clearInputs(); document.getElementById('btnAdd').style.display = 'inline-block'; document.getElementById('btnUpdate').style.display = 'none'; document.getElementById('btnCancelEdit').style.display = 'none'; }
+        function updateItem() { if (editingIndex === -1) return; const q = parseFloat(document.getElementById('pQty').value), d = document.getElementById('pDesc').value.toUpperCase(), p = parseFloat(document.getElementById('pPrice').value); if (isNaN(q) || q <= 0) { alert("Cantidad inválida"); return; } const finalPrice = isNaN(p) ? 0 : p; cart[editingIndex] = { qty: q, desc: d, price: finalPrice, total: q * finalPrice }; saveTempState(); cancelEdit(); renderCart(); }
+        function clearInputs() { document.getElementById('pDesc').value = ''; document.getElementById('pPrice').value = ''; document.getElementById('pQty').value = '0'; const qtyInput = document.getElementById('pQty'); qtyInput.focus(); qtyInput.select(); }
+        function removeItem(i) { if(editingIndex === i) cancelEdit(); cart.splice(i, 1); saveTempState(); renderCart(); }
+        function renderCart() {
+            const lb = document.getElementById('cartTable'), tb = document.getElementById('t-items'); lb.innerHTML = ''; if (!isReprintMode) tb.innerHTML = '';
+            let tot = 0, qty = 0;
+            cart.forEach((i, x) => {
+                tot += i.total; qty += i.qty;
+                lb.innerHTML += `<tr><td>${i.qty}</td><td>${i.desc}</td><td>$${money(i.total)} ${i.price === 0 ? '<i style="color:red">($0)</i>' : ''}</td><td><button class="btn-edit" onclick="startEdit(${x})">✏️</button><button class="btn-danger" onclick="removeItem(${x})">X</button></td></tr>`;
+                if (!isReprintMode) tb.innerHTML += `<tr><td>${i.qty}</td><td>${i.desc}</td><td class="t-right">$${money(i.price)}</td><td class="t-right">$${money(i.total)}</td></tr>`;
+            });
+            if (!isReprintMode) { document.getElementById('t-total').innerText = money(tot); document.getElementById('t-itemCount').innerText = qty; }
+        }
+        function validateOrder() {
+            if (cart.length === 0) { alert("Carrito vacío"); return false; }
+            const clientName = document.getElementById('clientName');
+            if (!clientName.value || clientName.value.trim() === "") { alert("Falta Nombre Cliente"); clientName.classList.add('invalid'); clientName.focus(); return false; }
+            for (let i = 0; i < cart.length; i++) {
+                const item = cart[i];
+                if (!item.desc || item.desc.trim() === "") { alert(`Falta descripción prod #${i+1}`); return false; }
+                if (item.price <= 0) { alert(`Precio $0 en prod #${i+1}`); return false; }
+            }
+            return true;
+        }
+
+        function printTicket(copies) {
+            if (!isReprintMode) { if (!validateOrder()) return; }
+            const container = document.getElementById('multi-print-container'); container.innerHTML = '';
+            const ticketContent = document.getElementById('ticket-wrapper').innerHTML;
+            for(let i=0; i<copies; i++) { const div = document.createElement('div'); div.className = 'ticket-copy'; div.innerHTML = ticketContent; container.appendChild(div); }
+            document.body.classList.add('print-mode');
+            window.print();
+            setTimeout(() => { document.body.classList.remove('print-mode'); container.innerHTML = ''; }, 500);
+        }
+
+        function editHistorySale(index) {
+            if (cart.length > 0) { if(!confirm("⚠️ Hay venta en curso. ¿Borrar para editar la antigua?")) return; }
+            
+            showPassModal(function() {
+                const sale = salesHistory[index];
+                if(!confirm("¿Reabrir Folio #" + sale.folio + "?\nSe borrará del historial para edición.")) return;
+                cart = [...sale.items]; document.getElementById('clientName').value = sale.client;
+                editingOldFolio = sale.folio; 
+                document.getElementById('editingFolioNum').innerText = "#" + editingOldFolio;
+                document.getElementById('editingHistoryAlert').style.display = 'block';
+                salesHistory.splice(index, 1);
+                localStorage.setItem('vinateria_history', JSON.stringify(salesHistory));
+                renderHistory(); renderCart(); updatePreviewData(); saveAndRenderConfig();
+                alert("Venta cargada. Finalízala para guardar cambios.");
+            });
+        }
+
+        function finalizeSale() {
+            if (!validateOrder()) return;
+            const estimatedSize = JSON.stringify(cart).length + 200;
+            if(config.logoBase64 && config.logoBase64.length > 500000) alert("Advertencia: Logo pesado. Limpia historial pronto.");
+            let currentUsage = 0; for(let key in localStorage) if(localStorage.hasOwnProperty(key)) currentUsage += localStorage[key].length * 2;
+            if (currentUsage + estimatedSize > 10000000) { alert("⚠️ MEMORIA LLENA (10MB). Borra logo o historial."); return; }
+
+            const finalFolio = editingOldFolio ? editingOldFolio : config.currentFolio;
+            const tot = cart.reduce((a, b) => a + b.total, 0), sum = cart.map(i => `${i.qty}x ${i.desc}`).join(" | ");
+            
+            salesHistory.unshift({ id: Date.now(), folio: finalFolio, date: new Date().toLocaleDateString(), time: new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}), client: document.getElementById('clientName').value, seller: config.seller, total: tot, itemsSummary: sum, items: [...cart] });
+            localStorage.setItem('vinateria_history', JSON.stringify(salesHistory));
+
+            if (!editingOldFolio) {
+                config.currentFolio++; document.getElementById('cfgFolio').value = config.currentFolio; localStorage.setItem('vinateria_config', JSON.stringify(config));
+            }
+            editingOldFolio = null; document.getElementById('editingHistoryAlert').style.display = 'none';
+            cart = []; document.getElementById('clientName').value = ''; clearTempState(); renderHistory(); renderCart(); saveAndRenderConfig(); updatePreviewData(); updateMemoryUsage();
+            document.getElementById('clientName').focus();
+            const b = document.querySelector('.btn-finish'), o = b.innerHTML; b.innerHTML = "¡VENTA CERRADA!"; setTimeout(() => b.innerHTML = o, 1500);
+        }
+
+        function loadSaleForReprint(i) {
+            const s = salesHistory[i]; if(!s) return; isReprintMode = true;
+            document.getElementById('normalActions').style.display = 'none'; document.getElementById('reprintActions').style.display = 'grid';
+            document.getElementById('previewTitle').innerText = "HISTORIAL"; document.getElementById('previewTitle').style.color = "#3498db"; 
+            document.getElementById('t-folio').innerText = String(s.folio).padStart(4, '0'); document.getElementById('t-date').innerText = s.date; document.getElementById('t-time').innerText = s.time;
+            document.getElementById('t-client').innerText = s.client; document.getElementById('t-seller').innerText = s.seller || config.seller;
+            const tb = document.getElementById('t-items'); tb.innerHTML = ''; let q = 0;
+            if (s.items) s.items.forEach(i => { q += parseFloat(i.qty); tb.innerHTML += `<tr><td>${i.qty}</td><td>${i.desc}</td><td class="t-right">$${money(i.price)}</td><td class="t-right">$${money(i.total)}</td></tr>`; });
+            else tb.innerHTML += `<tr><td colspan="4">${s.itemsSummary}</td></tr>`;
+            document.getElementById('t-total').innerText = money(s.total); document.getElementById('t-itemCount').innerText = q || "--";
+        }
+        function exitReprintMode() { isReprintMode = false; document.getElementById('normalActions').style.display = 'grid'; document.getElementById('reprintActions').style.display = 'none'; document.getElementById('previewTitle').innerText = "VISTA PREVIA"; document.getElementById('previewTitle').style.color = "white"; saveAndRenderConfig(); updatePreviewData(); renderCart(); }
+        function exportToExcel() {
+            if (salesHistory.length === 0) return alert("Vacío");
+            let c = "data:text/csv;charset=utf-8,Folio,Fecha,Hora,Cliente,Vendedor,Productos,Total\n";
+            salesHistory.forEach(r => c += `${r.folio},${r.date},${r.time||''},${(r.client||'').replace(/,/g,' ')},${(r.seller||'').replace(/,/g,' ')},${(r.itemsSummary||'').replace(/,/g,' - ')},${r.total.toFixed(2)}\n`);
+            const l = document.createElement("a"); l.href = encodeURI(c); l.download = "Ventas_" + new Date().toISOString().slice(0,10) + ".csv"; document.body.appendChild(l); l.click(); document.body.removeChild(l);
+        }
+        function renderHistory() { 
+            const tb = document.querySelector('#historyTable tbody'); tb.innerHTML = ''; 
+            salesHistory.slice(0, 100).forEach((s, i) => tb.innerHTML += `<tr><td style="white-space:nowrap;"><button class="btn-view" onclick="loadSaleForReprint(${i})">👁️</button><button class="btn-reopen" onclick="editHistorySale(${i})">✏️</button></td><td>#${s.folio}</td><td>${s.date}</td></tr>`); 
+        }
+        function clearHistory() { if(confirm("¿Borrar historial?")) { salesHistory = []; localStorage.setItem('vinateria_history', JSON.stringify([])); renderHistory(); updateMemoryUsage(); } }
+    </script>
+</body>
+</html>
